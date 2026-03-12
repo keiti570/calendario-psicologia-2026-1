@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma Acadêmico — Psicologia 2026/1</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F8F7FF;
+      --surface: #FFFFFF;
+      --border: #E2E0F0;
+      --text: #1E1B4B;
+      --text-muted: #6B7280;
+      --shadow: 0 2px 12px rgba(30,27,75,0.08);
+      --radius: 12px;
+    }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 60%, #6D28D9 100%);
+      color: #fff;
+      padding: 28px 32px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(30,27,75,0.3);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-title p {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-top: 3px;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-nav {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-nav:hover { background: rgba(255,255,255,0.25); }
+    .month-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      min-width: 180px;
+      text-align: center;
+    }
+
+    /* ===== LEGEND / FILTERS ===== */
+    .controls {
+      max-width: 1400px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .legend-box, .filter-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .legend-box {
+      flex: 1 1 340px;
+    }
+    .filter-box {
+      flex: 1 1 480px;
+    }
+    .box-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .chip.active { border-color: currentColor; opacity: 1; }
+    .chip:not(.active) { opacity: 0.45; }
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ===== CALENDAR GRID ===== */
+    .calendar-wrap {
+      max-width: 1400px;
+      margin: 20px auto 40px;
+      padding: 0 20px;
+    }
+    .calendar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .cal-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #1E1B4B;
+    }
+    .cal-header-cell {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .cal-header-cell.weekend { color: rgba(255,255,255,0.5); }
+    .cal-body {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .cal-cell {
+      min-height: 110px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.other-month { background: #FAFAFA; }
+    .cal-cell.other-month .day-num { color: #D1D5DB; }
+    .cal-cell.today { background: #EEF2FF; }
+    .cal-cell.today .day-num {
+      background: #4F46E5;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-cell.weekend-cell { background: #FAFBFF; }
+    .day-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .event-pill {
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+    .event-pill:hover {
+      filter: brightness(0.92);
+      transform: scale(1.02);
+      z-index: 5;
+    }
+    .event-pill .pill-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .event-pill.type-prova {
+      border-left: 3px solid #DC2626;
+      font-weight: 700;
+    }
+    .event-pill.type-entrega {
+      border-left: 3px solid #D97706;
+      font-weight: 700;
+    }
+    .event-pill.type-atividade {
+      border-left: 3px solid #0891B2;
+    }
+    .event-pill.type-evento {
+      border-left: 3px solid #7C3AED;
+    }
+    .event-pill.type-feriado {
+      border-left: 3px solid #6B7280;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30,27,75,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(30,27,75,0.25);
+      overflow: hidden;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      padding: 4px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 0 24px 24px;
+    }
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .modal-desc {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #374151;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+
+    /* ===== SUMMARY CARDS ===== */
+    .summary-wrap {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid;
+    }
+    .summary-card .sc-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .summary-card .sc-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sc-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+    .sc-stat .label { color: var(--text-muted); }
+    .sc-stat .value { font-weight: 700; }
+
+    /* ===== UPCOMING ===== */
+    .upcoming-wrap {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+    }
+    .upcoming-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .upcoming-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .upcoming-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .upcoming-item:hover { background: var(--bg); }
+    .upcoming-date {
+      text-align: center;
+      min-width: 44px;
+    }
+    .upcoming-date .ud-day {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .upcoming-date .ud-month {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .upcoming-info { flex: 1; }
+    .upcoming-info .ui-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .upcoming-info .ui-materia {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .upcoming-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .cal-cell { min-height: 70px; }
+      .event-pill { font-size: 0.6rem; padding: 2px 4px; }
+      .header { padding: 16px; }
+      .header-title h1 { font-size: 1.1rem; }
+    }
+    @media (max-width: 480px) {
+      .cal-cell { min-height: 55px; padding: 3px; }
+      .day-num { font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>📚 Cronograma Acadêmico — Psicologia 2026/1</h1>
+      <p>Turma PSN12026T30F1 · UNIDAVI · 1ª Fase</p>
+    </div>
+    <div class="header-nav">
+      <button class="btn-nav" onclick="changeMonth(-1)">&#8592; Anterior</button>
+      <span class="month-label" id="monthLabel">—</span>
+      <button class="btn-nav" onclick="changeMonth(1)">Próximo &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPCOMING EVENTS -->
+<div class="upcoming-wrap" id="upcomingWrap" style="margin-top:20px;">
+  <div class="upcoming-box">
+    <div class="upcoming-title">⚡ Próximos Prazos e Avaliações</div>
+    <div class="upcoming-list" id="upcomingList"></div>
+  </div>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="summary-wrap" id="summaryCards"></div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="legend-box">
+    <div class="box-title">Legenda de Tipos</div>
+    <div class="legend-items">
+      <div class="legend-item"><div class="legend-dot" style="background:#FEE2E2;border-left:3px solid #DC2626;"></div> Prova / Avaliação</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FEF3C7;border-left:3px solid #D97706;"></div> Entrega / Trabalho</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#CFFAFE;border-left:3px solid #0891B2;"></div> Atividade on-line</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EDE9FE;border-left:3px solid #7C3AED;"></div> Aula presencial</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F3F4F6;border-left:3px solid #6B7280;"></div> Feriado / Evento</div>
+    </div>
+  </div>
+  <div class="filter-box">
+    <div class="box-title">Filtrar por Matéria</div>
+    <div class="filter-chips" id="filterChips"></div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="calendar-wrap">
+  <div class="calendar">
+    <div class="cal-header">
+      <div class="cal-header-cell">Dom</div>
+      <div class="cal-header-cell">Seg</div>
+      <div class="cal-header-cell">Ter</div>
+      <div class="cal-header-cell">Qua</div>
+      <div class="cal-header-cell">Qui</div>
+      <div class="cal-header-cell">Sex</div>
+      <div class="cal-header-cell weekend">Sáb</div>
+    </div>
+    <div class="cal-body" id="calBody"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-type-badge" id="modalBadge"></div>
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const MATERIAS = [
+  {
+    id: "psicologia_ciencia",
+    nome: "Psicologia como Ciência e Profissão",
+    nomeAbrev: "Psic. Ciência",
+    professor: "Gisele Bach",
+    cor: "#7C3AED",
+    corClara: "#EDE9FE",
+    aulas: [
+      { data:"2026-03-02", tipo:"aula", titulo:"Boas-vindas e Introdução", descricao:"Boas-vindas, contrato didático e introdução. Dinâmica: O que é a Psicologia? Início da AV2 — Formação dos grupos de Extensão." },
+      { data:"2026-03-09", tipo:"aula", titulo:"Ciência vs. Outras formas de conhecimento", descricao:"Ciência vs. Outras formas de conhecimento. AV2: Definição dos Mitos/Fake News." },
+      { data:"2026-03-14", tipo:"atividade", titulo:"Oficina de Pesquisa (Sábado)", descricao:"Oficina de Pesquisa. AV2 (INDIVIDUAL): Coleta de referências nos sites oficiais (CFP e CRP). Publicação e discussão no fórum da aula." },
+      { data:"2026-03-16", tipo:"aula", titulo:"Profissão no Brasil", descricao:"Profissão no Brasil — Lei 5.766/71 e Conselhos. Papel social do psicólogo. Explicação da AV3 (Como fazer o Mapa Mental)." },
+      { data:"2026-03-23", tipo:"aula", titulo:"Ética Profissional", descricao:"Ética Profissional. AV2: Checklist Ético para construção dos Posts e Carrocel." },
+      { data:"2026-03-30", tipo:"aula", titulo:"Áreas de Atuação I", descricao:"Áreas de Atuação I: Psicologia Clínica, Escolar e Organizacional. Conteúdo base para AV1 e AV3." },
+      { data:"2026-04-06", tipo:"entrega", titulo:"Entrega final dos posts (AV2)", descricao:"Áreas de Atuação II: Psicologia Hospitalar, SUS e SUAS. AV2: Entrega final dos posts para aprovação." },
+      { data:"2026-04-13", tipo:"entrega", titulo:"Lançamento no Instagram (AV2)", descricao:"Áreas III e Abordagens: Áreas emergentes (Jurídica, Esporte, Trânsito). Visão geral das abordagens. AV2: Lançamento dos materiais no Instagram." },
+      { data:"2026-04-20", tipo:"prova", titulo:"AV1 — Prova Individual + Entrega Mapa Mental (AV3)", descricao:"AVALIAÇÃO INDIVIDUAL E SEM CONSULTA (0–10). ENTREGA DO MAPA MENTAL (AV3). Atenção: duas entregas no mesmo dia!" },
+      { data:"2026-04-27", tipo:"aula", titulo:"Encerramento", descricao:"Feedback da AV1 e da disciplina + Apresentação resultados Extensão (AV2), alcance, aprendizados e fotos da ação." }
+    ]
+  },
+  {
+    id: "linguagem_metodologia",
+    nome: "Linguagem e Metodologia Científica",
+    nomeAbrev: "Ling. e Metodologia",
+    professor: "Rafaela Goedert",
+    cor: "#0891B2",
+    corClara: "#CFFAFE",
+    aulas: [
+      { data:"2026-03-06", tipo:"aula", titulo:"Apresentação + Comunicação (Presencial I)", descricao:"Presencial I. Apresentação do Plano de Ensino. Comunicação: conceito, processo, elementos. Atividade prática – Autoconhecimento." },
+      { data:"2026-03-13", tipo:"aula", titulo:"Técnicas de Redação (on-line)", descricao:"Aula on-line. Técnicas de redação: como escrever bons textos." },
+      { data:"2026-03-20", tipo:"atividade", titulo:"Atividade: Técnicas de Redação", descricao:"Atividade on-line. Técnicas de redação: como escrever bons textos. UA: Capacidade de se comunicar de forma eficaz." },
+      { data:"2026-03-27", tipo:"aula", titulo:"Tipologia Textual (on-line)", descricao:"Aula on-line. Tipologia textual e gênero textual." },
+      { data:"2026-04-03", tipo:"atividade", titulo:"Atividade: Tipologia Textual", descricao:"Atividade on-line. Tipologia textual e gênero textual: narrativo e descritivo. Atividade prática: produção textual. UA: Noção de texto, tipologia textual e gênero textual." },
+      { data:"2026-04-10", tipo:"aula", titulo:"Tipologia Dissertativa (on-line)", descricao:"Aula on-line. Tipologia textual e gênero textual: dissertativo. Atividade prática: produção textual." },
+      { data:"2026-04-17", tipo:"atividade", titulo:"Atividade: Coesão e Coerência", descricao:"Atividade on-line. Técnicas de redação: como escrever bons textos. UA: Texto e textualidade: coesão e coerência." },
+      { data:"2026-04-24", tipo:"aula", titulo:"Técnicas de Apresentação Pública (on-line)", descricao:"Aula on-line. Técnicas de apresentação pública (princípios da oratória)." },
+      { data:"2026-04-25", tipo:"atividade", titulo:"Atividade: Oratória", descricao:"Atividade on-line. Técnicas de apresentação pública (princípios da oratória). UA: Comunicação assertiva e interpessoal." },
+      { data:"2026-05-01", tipo:"prova", titulo:"Avaliação I — Presencial (Linguagem)", descricao:"Presencial II. Avaliação sobre os assuntos abordados em aula — Unidade de Linguagem." },
+      { data:"2026-05-08", tipo:"aula", titulo:"Fundamentos da Metodologia Científica (on-line)", descricao:"Aula on-line. Fundamentos da Metodologia Científica." },
+      { data:"2026-05-15", tipo:"atividade", titulo:"Atividade: Metodologia Científica", descricao:"Atividade on-line. Fundamentos da Metodologia Científica. UA: Fundamentos da metodologia científica." },
+      { data:"2026-05-22", tipo:"aula", titulo:"Trabalhos Acadêmicos: Resumo (on-line)", descricao:"Aula on-line. A produção de trabalhos acadêmicos: resumo." },
+      { data:"2026-05-29", tipo:"atividade", titulo:"Atividade: Fichamentos e Resumos", descricao:"Atividade on-line. A produção de trabalhos acadêmicos. UA: Técnicas de organização dos dados: fichamentos, resumos e resenhas." },
+      { data:"2026-06-05", tipo:"aula", titulo:"Trabalhos Acadêmicos: Projeto (on-line)", descricao:"Aula on-line. A produção de trabalhos acadêmicos: projeto." },
+      { data:"2026-06-12", tipo:"atividade", titulo:"Atividade: Planejamento e Projeto", descricao:"Atividade on-line. A produção de trabalhos acadêmicos. UA: Planejamento e projeto de pesquisa." },
+      { data:"2026-06-19", tipo:"entrega", titulo:"Entrega Relatório — Atividade Prática", descricao:"Atividade on-line. A produção de trabalhos acadêmicos: artigo. Atividade prática (relatório)." },
+      { data:"2026-06-26", tipo:"aula", titulo:"Revisão e Tira-dúvidas (on-line)", descricao:"Tira-dúvidas e revisão on-line. UA: Leitura, interpretação e análise de textos científicos." },
+      { data:"2026-06-27", tipo:"prova", titulo:"Avaliação II — Presencial (Métodos)", descricao:"Presencial III. Avaliação sobre os assuntos abordados em sala de aula — Unidade de Métodos." },
+      { data:"2026-07-03", tipo:"aula", titulo:"Fechamento das Atividades (on-line)", descricao:"Aula on-line. Fechamento das atividades. Devolutiva da avaliação." }
+    ]
+  },
+  {
+    id: "sociologia_antropologia",
+    nome: "Sociologia e Antropologia",
+    nomeAbrev: "Sociologia",
+    professor: "Iliane Pasqualini",
+    cor: "#059669",
+    corClara: "#D1FAE5",
+    aulas: [
+      { data:"2026-03-04", tipo:"aula", titulo:"Apresentação da Ementa (on-line)", descricao:"AULA 1 - On line. Apresentação e discussão do programa: conteúdo, objetivos, metodologia e avaliação." },
+      { data:"2026-03-11", tipo:"aula", titulo:"Sociologia de Émile Durkheim (on-line)", descricao:"AULA 2 - On-Line. Émile Durkheim e o fato social; Sociedade um organismo em adaptação; O homem na sociedade e a sociedade no homem." },
+      { data:"2026-03-18", tipo:"atividade", titulo:"Atividade Auto Estudo", descricao:"AULA 3 - Atividade On line (Auto Estudo). Atividade a ser realizada no ambiente do Google Classroom." },
+      { data:"2026-03-25", tipo:"aula", titulo:"Sociologia de Max Weber (on-line)", descricao:"AULA 4 - Aula On line. A sociedade sob uma perspectiva histórica: contribuições de Max Weber; A ação social; Dominação e Poder." },
+      { data:"2026-03-28", tipo:"atividade", titulo:"Atividade: Karl Marx", descricao:"AULA 5 - Atividade On line (Auto Estudo). O homem na sociedade e a sociedade no homem: contribuições de Karl Marx e as classes sociais." },
+      { data:"2026-04-01", tipo:"atividade", titulo:"Quiz Interativo — Clássicos", descricao:"AULA 6 - On line. Quiz Interativo. Diagnosticar o aprendizado sobre os clássicos." },
+      { data:"2026-04-08", tipo:"atividade", titulo:"Atividade: Pierre Bourdieu", descricao:"AULA 7 - Atividade On line (Auto Estudo). Pesquisar biografia e legado de Pierre Bourdieu." },
+      { data:"2026-04-15", tipo:"aula", titulo:"Bourdieu e os Capitais (on-line)", descricao:"AULA 8 - On line. Pierre Bourdieu e os Capitais: cultural, social, simbólico e econômico." },
+      { data:"2026-04-22", tipo:"atividade", titulo:"Atividade: Mapa Conceitual Capitais", descricao:"AULA 9 - Atividade On line (Auto Estudo). Mapa conceitual sobre os quatro distintos capitais e seus legados." },
+      { data:"2026-04-29", tipo:"prova", titulo:"Avaliação I — Presencial", descricao:"AULA 10 - Presencial I. Avaliação I." },
+      { data:"2026-05-06", tipo:"aula", titulo:"Introdução à Antropologia (on-line)", descricao:"AULA 11 - Aula On line. Ensaios da Antropologia. Uma perspectiva de enxergar a sociedade sob o prisma cultural." },
+      { data:"2026-05-13", tipo:"atividade", titulo:"Atividade: Escolas Antropológicas", descricao:"AULA 12 - Atividade On line (Auto Estudo). Introdução à antropologia: conceito, história, escolas e objetivos." },
+      { data:"2026-05-20", tipo:"aula", titulo:"Métodos da Antropologia (on-line)", descricao:"AULA 13 - Aula On line. Os métodos e a Antropologia. Analisar formas de coerção e os métodos de se fazer ciência." },
+      { data:"2026-05-27", tipo:"atividade", titulo:"Atividade Auto Estudo", descricao:"AULA 14 - Atividade On line (Auto Estudo)." },
+      { data:"2026-06-03", tipo:"aula", titulo:"Cultura e Inserção Cultural (on-line)", descricao:"AULA 15 - On line. Sujeito e Objeto (Homem e sua inserção cultural). Analisar o que o senso comum compreende por cultura. Sala de aula invertida." },
+      { data:"2026-06-10", tipo:"atividade", titulo:"Atividade: Conceito Antropológico de Cultura", descricao:"AULA 16 - Atividade on line Auto Estudo. Principais acepções do conceito de cultura: Material, Imaterial, Objetiva e Subjetiva." },
+      { data:"2026-06-13", tipo:"atividade", titulo:"Filme e Atividade", descricao:"AULA 17 - On line. Filme e Atividade." },
+      { data:"2026-06-17", tipo:"aula", titulo:"Revisão Final (on-line)", descricao:"AULA 18 - Tira dúvidas e Revisão On line. Promover a revisão do conteúdo para avaliação final." },
+      { data:"2026-06-24", tipo:"prova", titulo:"Avaliação Final — Presencial", descricao:"AULA 19 - Atividade Avaliativa Final." },
+      { data:"2026-07-01", tipo:"aula", titulo:"Fechamento + Segunda Data de Prova", descricao:"AULA 20 - Fechamento das Atividades On line. Segunda Data de Prova." }
+    ]
+  },
+  {
+    id: "historia_psicologia",
+    nome: "História e Epistemologia da Psicologia",
+    nomeAbrev: "História da Psic.",
+    professor: "Fidelis Marangoni",
+    cor: "#DC2626",
+    corClara: "#FEE2E2",
+    aulas: [
+      { data:"2026-03-05", tipo:"aula", titulo:"Apresentação + Ciência vs. Senso Comum", descricao:"Apresentação do Plano de Ensino e outras diretrizes. Conhecimento: Delimitação entre ciência e senso comum." },
+      { data:"2026-03-12", tipo:"aula", titulo:"Bases Epistemológicas da Psicologia", descricao:"Conhecimento: Delimitação entre ciência e senso comum. Bases Epistemológicas da Psicologia." },
+      { data:"2026-03-19", tipo:"aula", titulo:"Bases Epistemológicas da Psicologia", descricao:"Bases Epistemológicas da Psicologia (continuação)." },
+      { data:"2026-03-26", tipo:"aula", titulo:"Bases Ontológicas da Psicologia", descricao:"Bases Ontológicas da Psicologia." },
+      { data:"2026-04-02", tipo:"aula", titulo:"Bases Antropológicas da Psicologia", descricao:"Bases Antropológicas da Psicologia." },
+      { data:"2026-04-09", tipo:"aula", titulo:"Contextualização Histórica I: Pré-científica", descricao:"Contextualização Histórica da Psicologia I: Pré-científica." },
+      { data:"2026-04-11", tipo:"aula", titulo:"Contextualização Histórica I: Pré-científica", descricao:"Contextualização Histórica da Psicologia I: Pré-científica (continuação)." },
+      { data:"2026-04-16", tipo:"aula", titulo:"Contextualização Histórica II: Científica", descricao:"Contextualização Histórica da Psicologia II: Científica." },
+      { data:"2026-04-23", tipo:"aula", titulo:"Contextualização Histórica II: Científica", descricao:"Contextualização Histórica da Psicologia II: Científica (continuação)." },
+      { data:"2026-04-30", tipo:"prova", titulo:"Avaliação 1 — Prova 1º Bimestre", descricao:"Avaliação 1. Prova do 1º bimestre (0–10 pontos). Composta por questões discursivas e objetivas." },
+      { data:"2026-05-07", tipo:"aula", titulo:"Epistemologia e Teorias Psicológicas", descricao:"Epistemologia e Construção de Teorias Psicológicas." },
+      { data:"2026-05-14", tipo:"aula", titulo:"Epistemologia e Teorias Psicológicas", descricao:"Epistemologia e Construção de Teorias Psicológicas (continuação)." },
+      { data:"2026-05-21", tipo:"aula", titulo:"Matrizes Estruturalistas", descricao:"Matrizes Estruturalistas na Formação do Pensamento Psicológico." },
+      { data:"2026-05-28", tipo:"aula", titulo:"Matrizes Estruturalistas", descricao:"Matrizes Estruturalistas na Formação do Pensamento Psicológico (continuação)." },
+      { data:"2026-06-04", tipo:"aula", titulo:"Matrizes Funcionalistas", descricao:"Matrizes Funcionalistas na Formação do Pensamento Psicológico." },
+      { data:"2026-06-11", tipo:"aula", titulo:"Matrizes Funcionalistas", descricao:"Matrizes Funcionalistas na Formação do Pensamento Psicológico (continuação)." },
+      { data:"2026-06-18", tipo:"aula", titulo:"Psicologia no Brasil", descricao:"A Psicologia no Brasil: processo histórico de constituição." },
+      { data:"2026-06-20", tipo:"aula", titulo:"Psicologia no Brasil", descricao:"A Psicologia no Brasil: processo histórico de constituição (continuação)." },
+      { data:"2026-06-25", tipo:"aula", titulo:"Constituição e Consolidação da Psicologia", descricao:"Constituição e Consolidação da Psicologia como Ciência e Profissão." },
+      { data:"2026-07-02", tipo:"prova", titulo:"Avaliação 2 — Prova 2º Bimestre", descricao:"Avaliação 2. Prova do 2º bimestre (0–10 pontos). Composta por questões discursivas e objetivas." }
+    ]
+  },
+  {
+    id: "biologia_celular",
+    nome: "Biologia Celular e Molecular",
+    nomeAbrev: "Biologia Celular",
+    professor: "Glaucia Farias",
+    cor: "#D97706",
+    corClara: "#FEF3C7",
+    aulas: [
+      { data:"2026-03-03", tipo:"aula", titulo:"Apresentação + Introdução à Citologia", descricao:"Apresentação da UC e do Plano de Ensino. Dinâmica de Integração. Introdução à Citologia. Histórico de descoberta da célula." },
+      { data:"2026-03-10", tipo:"aula", titulo:"Instrumentos de Observação Celular", descricao:"Instrumentos de observação celular: microscópio composto de luz e microscópio eletrônico. Diferenças entre células procariontes e eucariontes." },
+      { data:"2026-03-17", tipo:"aula", titulo:"Membrana Celular e Transportes", descricao:"Envoltórios celulares. Membrana celular: estrutura, componentes químicos, funções. Mecanismo de apropriação celular e reprodução viral. Transportes via membrana celular." },
+      { data:"2026-03-21", tipo:"atividade", titulo:"Atividade Pedagógica Orientada (Sábado)", descricao:"Atividade Pedagógica Orientada (Sábado letivo)." },
+      { data:"2026-03-24", tipo:"aula", titulo:"Organelas Celulares", descricao:"Organelas celulares — estruturas e funções. Estrutura e Organização do Corpo Humano: Histologia, Fisiologia." },
+      { data:"2026-03-31", tipo:"aula", titulo:"Aula Prática — Lâminas e Células", descricao:"Aula Prática - Montagem de lâminas e observação de células da cortiça. Análise e identificação de estruturas celulares em lâminas permanentes. (Jaleco obrigatório)" },
+      { data:"2026-04-07", tipo:"aula", titulo:"Bioquímica: DNA e RNA", descricao:"Bioquímica da célula: Ácidos nucleicos (DNA e RNA) — estrutura molecular, funções, relações." },
+      { data:"2026-04-14", tipo:"aula", titulo:"Aula Prática — Extração do DNA", descricao:"Aula Prática: extração do DNA do morango. Construção de relatório. Síntese Proteica. (Jaleco obrigatório)" },
+      { data:"2026-04-21", tipo:"feriado", titulo:"Feriado — Tiradentes", descricao:"Recesso feriado Tiradentes. Sem aula." },
+      { data:"2026-04-28", tipo:"entrega", titulo:"Entrega Relatório — Extração do DNA", descricao:"Entrega dos relatórios sobre a extração do DNA. Expressão gênica. Técnicas de engenharia genética. ATENÇÃO: atraso = -0,5 ponto por dia!" },
+      { data:"2026-05-05", tipo:"prova", titulo:"Avaliação Teórica I", descricao:"Avaliação Teórica I (questões objetivas e discursivas, 0–10 pontos)." },
+      { data:"2026-05-12", tipo:"aula", titulo:"Citogenética e Cariótipos", descricao:"Citogenética — estudo da morfologia dos cromossomos. Análise e interpretação de cariótipos. Diagnósticos de síndromes numéricas e estruturais cromossômicas." },
+      { data:"2026-05-19", tipo:"evento", titulo:"XVI CIEPE — Congresso Unidavi", descricao:"XVI Congresso Integrado de Ensino, Pesquisa e Extensão Unidavi — CIEPE. Sem aula regular." },
+      { data:"2026-05-26", tipo:"aula", titulo:"Correção AV I + Mitose", descricao:"Correção oral da avaliação teórica I. Processos de divisão celular nos seres vivos: Mitose." },
+      { data:"2026-05-30", tipo:"atividade", titulo:"Atividade Pedagógica Orientada (Sábado)", descricao:"Atividade Pedagógica Orientada (Sábado letivo)." },
+      { data:"2026-06-02", tipo:"aula", titulo:"Célula Cancerosa + Sorteio Seminários", descricao:"A célula cancerosa — origem, características, processo mutagênico, relação com a mitose. Organização de grupos e sorteio de temas para seminários." },
+      { data:"2026-06-09", tipo:"aula", titulo:"Meiose", descricao:"Processos de divisão celular nos seres vivos: Meiose. Relação da meiose com as síndromes cromossômicas. Funções e Importância dos processos de Mitose e Meiose na regulação do metabolismo." },
+      { data:"2026-06-16", tipo:"prova", titulo:"Avaliação Teórica II", descricao:"Avaliação Teórica II (questões objetivas e discursivas, 0–10 pontos)." },
+      { data:"2026-06-23", tipo:"entrega", titulo:"Apresentação dos Seminários", descricao:"Apresentação dos Seminários sobre a influência de fatores genéticos no desenvolvimento de doenças mentais." },
+      { data:"2026-06-30", tipo:"entrega", titulo:"Apresentação dos Seminários + Encerramento", descricao:"Correção oral da avaliação teórica II. Apresentação dos Seminários sobre fatores genéticos e doenças mentais. Encerramento da disciplina." }
+    ]
+  },
+  {
+    id: "bioestatistica",
+    nome: "Bioestatística",
+    nomeAbrev: "Bioestatística",
+    professor: "Gabriela Allein",
+    cor: "#DB2777",
+    corClara: "#FCE7F3",
+    aulas: [
+      { data:"2026-05-04", tipo:"aula", titulo:"Apresentação + Nomenclaturas", descricao:"Apresentação do plano de ensino. Principais nomenclaturas utilizadas na estatística." },
+      { data:"2026-05-11", tipo:"aula", titulo:"Tipos de Variáveis e Amostragem", descricao:"Tipos de variáveis. Tipos e técnicas de amostragem." },
+      { data:"2026-05-18", tipo:"evento", titulo:"XVI CIEPE — Congresso Unidavi", descricao:"XVI Congresso Integrado de Ensino, Pesquisa e Extensão Unidavi — CIEPE. Sem aula regular." },
+      { data:"2026-05-23", tipo:"atividade", titulo:"Análise com Excel (Sábado Letivo)", descricao:"Análise e interpretação de dados mediante o uso do Excel (Atividade Pedagógica Orientada — Sábado Letivo)." },
+      { data:"2026-05-25", tipo:"aula", titulo:"Construção de Banco de Dados", descricao:"Construção de banco de dados." },
+      { data:"2026-06-01", tipo:"aula", titulo:"Estatística Descritiva", descricao:"Estatística descritiva (medidas de posição e dispersão)." },
+      { data:"2026-06-08", tipo:"prova", titulo:"Avaliação 1 — Exercícios com Excel", descricao:"Avaliação 1 — Resolução de exercícios que envolverão o uso da estatística descritiva com o uso do Excel (peso 10,0)." },
+      { data:"2026-06-15", tipo:"aula", titulo:"Estatística Inferencial", descricao:"Estatística inferencial (teste de associação qui-quadrado)." },
+      { data:"2026-06-22", tipo:"prova", titulo:"Avaliação 2 — Prova Individual", descricao:"Avaliação 2 — Prova escrita e individual. Permitida consulta a resumo A4 manuscrito (peso 10,0)." },
+      { data:"2026-06-29", tipo:"aula", titulo:"Fechamento da UC", descricao:"Fechamento da unidade curricular e regularização de provas ou trabalhos pendentes." }
+    ]
+  }
+];
+
+// ===== STATE =====
+const today = new Date();
+let currentYear = 2026;
+let currentMonth = 2; // 0-indexed: 2 = March
+let activeFilters = new Set(MATERIAS.map(m => m.id));
+
+const MONTHS_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const TYPE_CONFIG = {
+  prova:    { label:"Prova / Avaliação", emoji:"📝", bg:"#FEE2E2", text:"#991B1B" },
+  entrega:  { label:"Entrega / Trabalho", emoji:"📤", bg:"#FEF3C7", text:"#92400E" },
+  atividade:{ label:"Atividade on-line", emoji:"💻", bg:"#CFFAFE", text:"#155E75" },
+  aula:     { label:"Aula", emoji:"📖", bg:"#EDE9FE", text:"#4C1D95" },
+  evento:   { label:"Evento", emoji:"🎓", bg:"#F3E8FF", text:"#6B21A8" },
+  feriado:  { label:"Feriado", emoji:"🏖️", bg:"#F3F4F6", text:"#374151" }
+};
+
+// ===== BUILD EVENT MAP =====
+function buildEventMap() {
+  const map = {};
+  MATERIAS.forEach(m => {
+    if (!activeFilters.has(m.id)) return;
+    m.aulas.forEach(a => {
+      if (!map[a.data]) map[a.data] = [];
+      map[a.data].push({ ...a, materia: m });
+    });
+  });
+  return map;
+}
+
+// ===== RENDER CALENDAR =====
+function renderCalendar() {
+  const eventMap = buildEventMap();
+  document.getElementById("monthLabel").textContent = `${MONTHS_PT[currentMonth]} ${currentYear}`;
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+
+  const body = document.getElementById("calBody");
+  body.innerHTML = "";
+
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cal-cell";
+
+    let day, month, year, isOther = false;
+    if (i < firstDay) {
+      day = daysInPrev - firstDay + i + 1;
+      month = currentMonth - 1;
+      year = currentYear;
+      if (month < 0) { month = 11; year--; }
+      isOther = true;
+    } else if (i >= firstDay + daysInMonth) {
+      day = i - firstDay - daysInMonth + 1;
+      month = currentMonth + 1;
+      year = currentYear;
+      if (month > 11) { month = 0; year++; }
+      isOther = true;
+    } else {
+      day = i - firstDay + 1;
+      month = currentMonth;
+      year = currentYear;
+    }
+
+    const isWeekend = (i % 7 === 0 || i % 7 === 6);
+    if (isOther) cell.classList.add("other-month");
+    if (isWeekend && !isOther) cell.classList.add("weekend-cell");
+
+    const isToday = (day === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+    if (isToday) cell.classList.add("today");
+
+    const dayNum = document.createElement("div");
+    dayNum.className = "day-num";
+    dayNum.textContent = day;
+    cell.appendChild(dayNum);
+
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const events = eventMap[dateStr] || [];
+
+    if (events.length > 0) {
+      const list = document.createElement("div");
+      list.className = "events-list";
+
+      // Sort: provas first, then entregas, then others
+      const sorted = [...events].sort((a,b) => {
+        const order = {prova:0, entrega:1, atividade:2, aula:3, evento:4, feriado:5};
+        return (order[a.tipo]||9) - (order[b.tipo]||9);
+      });
+
+      sorted.forEach(ev => {
+        const pill = document.createElement("div");
+        pill.className = `event-pill type-${ev.tipo}`;
+        pill.style.background = ev.materia.corClara;
+        pill.style.color = ev.materia.cor;
+        const tc = TYPE_CONFIG[ev.tipo] || {};
+        pill.innerHTML = `<span class="pill-label">${tc.emoji || ''} ${ev.titulo}</span>`;
+        pill.title = `${ev.materia.nome}\n${ev.titulo}`;
+        pill.addEventListener("click", () => openModal(ev));
+        list.appendChild(pill);
+      });
+      cell.appendChild(list);
+    }
+    body.appendChild(cell);
+  }
+}
+
+// ===== RENDER FILTERS =====
+function renderFilters() {
+  const container = document.getElementById("filterChips");
+  container.innerHTML = "";
+  MATERIAS.forEach(m => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (activeFilters.has(m.id) ? " active" : "");
+    chip.style.background = m.corClara;
+    chip.style.color = m.cor;
+    chip.innerHTML = `<span class="chip-dot" style="background:${m.cor}"></span>${m.nomeAbrev}`;
+    chip.addEventListener("click", () => {
+      if (activeFilters.has(m.id)) {
+        if (activeFilters.size > 1) activeFilters.delete(m.id);
+      } else {
+        activeFilters.add(m.id);
+      }
+      renderFilters();
+      renderCalendar();
+      renderUpcoming();
+    });
+    container.appendChild(chip);
+  });
+}
+
+// ===== RENDER SUMMARY CARDS =====
+function renderSummaryCards() {
+  const container = document.getElementById("summaryCards");
+  container.innerHTML = "";
+  MATERIAS.forEach(m => {
+    const provas = m.aulas.filter(a => a.tipo === "prova").length;
+    const entregas = m.aulas.filter(a => a.tipo === "entrega").length;
+    const atividades = m.aulas.filter(a => a.tipo === "atividade").length;
+    const aulas = m.aulas.filter(a => a.tipo === "aula").length;
+    const card = document.createElement("div");
+    card.className = "summary-card";
+    card.style.borderTopColor = m.cor;
+    card.innerHTML = `
+      <div class="sc-name" style="color:${m.cor}">${m.nome}</div>
+      <div style="font-size:0.7rem;color:#6B7280;margin-bottom:8px;">Prof. ${m.professor}</div>
+      <div class="sc-stats">
+        <div class="sc-stat"><span class="label">📝 Provas</span><span class="value" style="color:#DC2626">${provas}</span></div>
+        <div class="sc-stat"><span class="label">📤 Entregas</span><span class="value" style="color:#D97706">${entregas}</span></div>
+        <div class="sc-stat"><span class="label">💻 Atividades</span><span class="value" style="color:#0891B2">${atividades}</span></div>
+        <div class="sc-stat"><span class="label">📖 Aulas</span><span class="value">${aulas}</span></div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+// ===== RENDER UPCOMING =====
+function renderUpcoming() {
+  const list = document.getElementById("upcomingList");
+  list.innerHTML = "";
+  const now = new Date();
+  now.setHours(0,0,0,0);
+
+  const upcoming = [];
+  MATERIAS.forEach(m => {
+    if (!activeFilters.has(m.id)) return;
+    m.aulas.forEach(a => {
+      if (a.tipo === "prova" || a.tipo === "entrega") {
+        const d = new Date(a.data + "T00:00:00");
+        if (d >= now) upcoming.push({ ...a, materia: m, dateObj: d });
+      }
+    });
+  });
+
+  upcoming.sort((a,b) => a.dateObj - b.dateObj);
+  const shown = upcoming.slice(0, 8);
+
+  if (shown.length === 0) {
+    list.innerHTML = '<div style="font-size:0.85rem;color:#6B7280;padding:8px 0;">Nenhum prazo próximo encontrado.</div>';
+    return;
+  }
+
+  shown.forEach(ev => {
+    const d = ev.dateObj;
+    const item = document.createElement("div");
+    item.className = "upcoming-item";
+    const tc = TYPE_CONFIG[ev.tipo] || {};
+    const diffDays = Math.ceil((d - now) / (1000*60*60*24));
+    const diffLabel = diffDays === 0 ? "Hoje!" : diffDays === 1 ? "Amanhã" : `Em ${diffDays} dias`;
+    item.innerHTML = `
+      <div class="upcoming-date" style="color:${ev.materia.cor}">
+        <div class="ud-day">${d.getDate()}</div>
+        <div class="ud-month">${MONTHS_PT[d.getMonth()].substring(0,3)}</div>
+      </div>
+      <div class="upcoming-info">
+        <div class="ui-title">${tc.emoji || ''} ${ev.titulo}</div>
+        <div class="ui-materia">${ev.materia.nomeAbrev} · ${diffLabel}</div>
+      </div>
+      <div class="upcoming-badge" style="background:${tc.bg};color:${tc.text}">${tc.label}</div>`;
+    item.addEventListener("click", () => {
+      currentMonth = d.getMonth();
+      currentYear = d.getFullYear();
+      renderCalendar();
+      openModal(ev);
+    });
+    list.appendChild(item);
+  });
+}
+
+// ===== MODAL =====
+function openModal(ev) {
+  const tc = TYPE_CONFIG[ev.tipo] || {};
+  const d = new Date(ev.data + "T00:00:00");
+  const dateStr = d.toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+
+  document.getElementById("modalBadge").textContent = `${tc.emoji || ''} ${tc.label}`;
+  document.getElementById("modalBadge").style.background = tc.bg;
+  document.getElementById("modalBadge").style.color = tc.text;
+  document.getElementById("modalTitle").textContent = ev.titulo;
+  document.getElementById("modalMeta").innerHTML = `
+    <div class="meta-tag">📅 ${dateStr}</div>
+    <div class="meta-tag" style="color:${ev.materia.cor}">● ${ev.materia.nome}</div>
+    <div class="meta-tag">👩‍🏫 ${ev.materia.professor}</div>`;
+  document.getElementById("modalDesc").textContent = ev.descricao;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+function closeModal(e) {
+  if (e.target === document.getElementById("modalOverlay")) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById("modalOverlay").classList.remove("open");
+}
+
+// ===== NAV =====
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+// ===== INIT =====
+function init() {
+  renderSummaryCards();
+  renderFilters();
+  renderCalendar();
+  renderUpcoming();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModalDirect();
+});
+
+init();
+</script>
+</body>
+</html>
